@@ -1,0 +1,21 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Data profil user
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+
+      // Riwayat scan — hanya pemilik yang bisa akses
+      match /history/{scanId} {
+        allow read, write: if request.auth != null && request.auth.uid == userId;
+
+        // Riwayat chat per scan
+        match /chats/{messageId} {
+          allow read, write: if request.auth != null && request.auth.uid == userId;
+        }
+      }
+    }
+  }
+}
